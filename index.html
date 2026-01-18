@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+
+<style>
+html, body{
+    margin:0;
+    padding:0;
+    width:fit-content;
+    height:fit-content;
+    background:transparent;
+    font-family:'Nunito', sans-serif;
+}
+
+/* Wrapper */
+.weather-wrapper{
+    display:flex;
+    gap:16px;
+}
+
+/* Carte météo */
+.weather-card{
+    width:145px;
+    height:145px;
+    border-radius:26px;
+
+    background:linear-gradient(145deg,#ffc1b2,#ff9f8f);
+    color:#ffffff;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+
+    box-shadow:
+        inset 0 3px 6px rgba(255,255,255,0.5),
+        0 10px 18px rgba(0,0,0,0.18);
+
+    position:relative;
+    overflow:hidden;
+
+    transition: transform 0.2s ease;
+}
+
+.weather-card:hover{
+    transform: translateY(-4px);
+}
+
+/* Ville */
+.city{
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:0.3px;
+}
+
+/* Emoji météo */
+.emoji{
+    font-size:42px;
+    animation: float 3s ease-in-out infinite;
+}
+
+/* Température */
+.temp{
+    font-size:22px;
+    font-weight:800;
+}
+
+/* Visage kawaii */
+.face{
+    font-size:12px;
+    opacity:0.8;
+}
+
+/* Cœurs */
+.heart{
+    position:absolute;
+    font-size:14px;
+    opacity:0.6;
+    animation: heart-float 4s linear infinite;
+}
+
+.heart:nth-child(1){ left:15px; animation-delay:0s;}
+.heart:nth-child(2){ right:18px; animation-delay:1.5s;}
+.heart:nth-child(3){ left:50%; animation-delay:3s;}
+
+@keyframes heart-float{
+    0%{ bottom:-10px; opacity:0;}
+    30%{ opacity:0.6;}
+    100%{ bottom:160px; opacity:0;}
+}
+
+/* Animations météo */
+.sunny{ animation: spin 6s linear infinite; }
+.rainy{ animation: bounce 1.8s ease-in-out infinite; }
+.cloudy{ animation: float 4s ease-in-out infinite; }
+.storm{ animation: shake 0.6s infinite; }
+
+@keyframes spin{
+    from{ transform:rotate(0deg); }
+    to{ transform:rotate(360deg); }
+}
+
+@keyframes bounce{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-8px); }
+}
+
+@keyframes shake{
+    0%{ transform:translateX(0); }
+    25%{ transform:translateX(-2px); }
+    50%{ transform:translateX(2px); }
+    75%{ transform:translateX(-2px); }
+    100%{ transform:translateX(0); }
+}
+
+@keyframes float{
+    0%{ transform:translateY(0); }
+    50%{ transform:translateY(-6px); }
+    100%{ transform:translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="weather-wrapper">
+
+    <div class="weather-card" id="vence">
+        <span class="heart">💗</span>
+        <span class="heart">💗</span>
+        <span class="heart">💗</span>
+
+        <div class="city">Vence</div>
+        <div class="emoji">⏳</div>
+        <div class="face">(｡•́‿•̀｡)</div>
+        <div class="temp">--°</div>
+    </div>
+
+    <div class="weather-card" id="antibes">
+        <span class="heart">💗</span>
+        <span class="heart">💗</span>
+        <span class="heart">💗</span>
+
+        <div class="city">Antibes</div>
+        <div class="emoji">⏳</div>
+        <div class="face">(｡•́‿•̀｡)</div>
+        <div class="temp">--°</div>
+    </div>
+
+</div>
+
+<script>
+async function loadWeather(id, lat, lon){
+    const res = await fetch(
+        `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`
+    );
+    const data = await res.json();
+    const w = data.current_weather;
+
+    const temp = Math.round(w.temperature);
+    const code = w.weathercode;
+
+    let emoji = "☀️";
+    let cls = "sunny";
+
+    if(code >= 1 && code <= 3){ emoji="🌤️"; cls="cloudy"; }
+    if(code >= 45 && code <= 48){ emoji="🌫️"; cls="cloudy"; }
+    if(code >= 51 && code <= 67){ emoji="🌧️"; cls="rainy"; }
+    if(code >= 71 && code <= 77){ emoji="❄️"; cls="rainy"; }
+    if(code >= 80 && code <= 82){ emoji="🌧️"; cls="rainy"; }
+    if(code >= 95){ emoji="⛈️"; cls="storm"; }
+
+    const card = document.getElementById(id);
+    const emojiEl = card.querySelector(".emoji");
+
+    emojiEl.textContent = emoji;
+    emojiEl.className = "emoji " + cls;
+    card.querySelector(".temp").textContent = temp + "°";
+}
+
+/* Coordonnées */
+loadWeather("vence", 43.7225, 7.1119);
+loadWeather("antibes", 43.5804, 7.1251);
+</script>
+
+</body>
+</html>
